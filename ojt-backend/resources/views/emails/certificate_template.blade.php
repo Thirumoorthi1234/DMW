@@ -8,35 +8,43 @@
             size: A4 landscape;
             margin: 0;
         }
-        body {
-            font-family: 'Georgia', 'Times New Roman', Times, serif;
-            background-color: #FFFFFF;
-            color: #0F172A;
+        html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #FFFFFF;
+            font-family: 'Georgia', 'Times New Roman', Times, serif;
+            color: #0F172A;
             text-align: center;
             -webkit-print-color-adjust: exact;
         }
         .cert-container {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            padding: 40px;
             box-sizing: border-box;
-            position: relative;
         }
         .cert-border {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            right: 40px;
+            bottom: 40px;
             border: 15px solid #0F172A;
-            height: 90%;
-            padding: 30px;
-            position: relative;
             box-sizing: border-box;
         }
         .cert-inner-border {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
             border: 4px solid #F97316;
-            height: 100%;
-            padding: 20px;
-            position: relative;
             box-sizing: border-box;
+            padding: 20px;
         }
         .cert-logo {
             font-size: 28px;
@@ -64,13 +72,13 @@
             color: #64748B;
             letter-spacing: 5px;
             text-transform: uppercase;
-            margin-bottom: 25px;
+            margin-bottom: 15px;
         }
         .cert-presented {
             font-size: 18px;
             font-style: italic;
             color: #64748B;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
         .cert-name {
             font-size: 34px;
@@ -79,21 +87,21 @@
             border-bottom: 2px solid #E2E8F0;
             display: inline-block;
             padding-bottom: 5px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             min-width: 400px;
         }
         .cert-text {
             font-size: 16px;
             line-height: 1.6;
             color: #334155;
-            margin: 0 auto 35px auto;
+            margin: 0 auto 20px auto;
             max-width: 650px;
         }
         .cert-text strong {
             color: #0F172A;
         }
         .cert-footer {
-            margin-top: 40px;
+            margin-top: 25px;
             width: 100%;
             position: relative;
         }
@@ -106,7 +114,7 @@
         }
         .cert-sign-line {
             border-top: 1px solid #94A3B8;
-            margin-top: 45px;
+            margin-top: 30px;
             padding-top: 5px;
             font-size: 14px;
             font-weight: bold;
