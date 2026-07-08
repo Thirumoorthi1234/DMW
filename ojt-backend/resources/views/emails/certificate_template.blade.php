@@ -94,7 +94,7 @@
             top: 60px;
             left: 60px;
             right: 60px;
-            bottom: 60px;
+            bottom: 210px; /* Adjusted to prevent overlapping footer signature area */
             padding: 30px 40px;
             text-align: center;
         }
@@ -168,9 +168,9 @@
         /* Signatures and Seal Layout */
         .footer-layout {
             position: absolute;
-            bottom: 40px;
-            left: 40px;
-            right: 40px;
+            bottom: 85px; /* Shifted up relative to page bottom to sit inside borders */
+            left: 80px;   /* Inline alignment inside inner border */
+            right: 80px;
             height: 100px;
         }
         
@@ -217,7 +217,7 @@
             position: absolute;
             left: 50%;
             margin-left: -50px;
-            bottom: -15px;
+            bottom: -15px; /* Keeps bottom of seal at 70px from page bottom (safely inside inner border which is 50px) */
             width: 100px;
             height: 100px;
         }
@@ -260,8 +260,9 @@
         /* Meta Data (Cert No / Date) */
         .meta-data {
             position: absolute;
-            bottom: -45px;
-            width: 100%;
+            bottom: 60px; /* Positioned relative to page bottom (safely above inner border which is 50px) */
+            left: 80px;
+            right: 80px;
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-size: 9px;
             color: #94A3B8;
@@ -301,42 +302,43 @@
             <div class="cert-text">
                 for successfully participating in and completing all the requirements of the On-the-Job Training program titled <strong>"{{ $program_title }}"</strong>, ending on <strong>{{ $completed_at }}</strong>.
             </div>
+        </div>
+
+        <!-- Moved outside .content to ensure absolute page-level coordinates are respected in Dompdf -->
+        <div class="footer-layout">
+            <div class="sig-block sig-block-left">
+                <div class="signature-image">
+                    @if(isset($is_signed) && $is_signed)
+                        {{ $manager_name }}
+                    @else
+                        &nbsp;
+                    @endif
+                </div>
+                <div class="sig-line">{{ $manager_name }}</div>
+                <div class="sig-title">Department Manager</div>
+            </div>
             
-            <div class="footer-layout">
-                <div class="sig-block sig-block-left">
-                    <div class="signature-image">
-                        @if(isset($is_signed) && $is_signed)
-                            {{ $manager_name }}
-                        @else
-                            &nbsp;
-                        @endif
+            <div class="seal-container">
+                <div class="seal">
+                    <div class="seal-inner">
+                        <div class="seal-text">OJT INDIA<br>VERIFIED</div>
+                        <div class="seal-star">★ ★ ★</div>
                     </div>
-                    <div class="sig-line">{{ $manager_name }}</div>
-                    <div class="sig-title">Department Manager</div>
-                </div>
-                
-                <div class="seal-container">
-                    <div class="seal">
-                        <div class="seal-inner">
-                            <div class="seal-text">OJT INDIA<br>VERIFIED</div>
-                            <div class="seal-star">★ ★ ★</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="sig-block sig-block-right">
-                    <div class="signature-image">
-                        {{ $trainer_name }}
-                    </div>
-                    <div class="sig-line">{{ $trainer_name }}</div>
-                    <div class="sig-title">Training Supervisor / Trainer</div>
-                </div>
-                
-                <div class="meta-data">
-                    <div class="meta-cert">Certificate No: {{ $cert_number }}</div>
-                    <div class="meta-date">Issued on: {{ $issued_date }}</div>
                 </div>
             </div>
+            
+            <div class="sig-block sig-block-right">
+                <div class="signature-image">
+                    {{ $trainer_name }}
+                </div>
+                <div class="sig-line">{{ $trainer_name }}</div>
+                <div class="sig-title">Training Supervisor / Trainer</div>
+            </div>
+        </div>
+
+        <div class="meta-data">
+            <div class="meta-cert">Certificate No: {{ $cert_number }}</div>
+            <div class="meta-date">Issued on: {{ $issued_date }}</div>
         </div>
     </div>
 </body>
