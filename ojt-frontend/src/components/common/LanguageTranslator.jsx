@@ -119,7 +119,7 @@ export const LanguageTranslator = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center justify-end" ref={dropdownRef}>
+    <div className="fixed bottom-6 right-6 z-50 flex items-center justify-end notranslate" ref={dropdownRef}>
       {/* Hidden container where Google Translate element is initialized */}
       <div id="google_translate_element" style={{ display: 'none' }}></div>
 
