@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import LanguageTranslator from './components/common/LanguageTranslator';
 
 // Protected Gateways
 import ProtectedRoute, { RoleRoute } from './components/common/ProtectedRoute';
@@ -166,6 +167,7 @@ export const App = () => {
               duration: 4000,
             }}
           />
+          <LanguageTranslator />
           <Routes>
             {/* Open Paths */}
             <Route path="/login" element={<LoginPage />} />
