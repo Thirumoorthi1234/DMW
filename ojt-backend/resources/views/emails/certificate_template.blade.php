@@ -13,205 +13,328 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            background-color: #FFFFFF;
-            font-family: 'Georgia', 'Times New Roman', Times, serif;
-            color: #0F172A;
-            text-align: center;
+            background-color: #FAF8F5;
+            font-family: 'Times New Roman', Times, Georgia, serif;
+            color: #1E293B;
             -webkit-print-color-adjust: exact;
         }
-        .cert-container {
+        
+        /* Background decorative elements */
+        .cert-bg {
             position: absolute;
             top: 0;
             left: 0;
+            right: 0;
+            bottom: 0;
+            background: #FAF8F5;
+            background: linear-gradient(135deg, #FCFBF9 0%, #F5F0E6 100%);
+            overflow: hidden;
+        }
+        
+        /* Subtle watermark text in the background */
+        .watermark {
+            position: absolute;
+            top: 38%;
+            left: 0;
             width: 100%;
-            height: 100%;
-            box-sizing: border-box;
-        }
-        .cert-border {
-            position: absolute;
-            top: 40px;
-            left: 40px;
-            right: 40px;
-            bottom: 40px;
-            border: 15px solid #0F172A;
-            box-sizing: border-box;
-        }
-        .cert-inner-border {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
-            bottom: 15px;
-            border: 4px solid #F97316;
-            box-sizing: border-box;
-            padding: 20px;
-        }
-        .cert-logo {
-            font-size: 28px;
+            font-size: 75px;
             font-weight: bold;
-            color: #F97316;
+            color: #D4AF37;
+            opacity: 0.04;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            letter-spacing: 20px;
             text-transform: uppercase;
-            letter-spacing: 4px;
-            margin-top: 10px;
-            margin-bottom: 5px;
+            pointer-events: none;
+            text-align: center;
         }
-        .cert-logo span {
-            color: #0F172A;
+
+        /* Borders */
+        .border-outer {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            right: 30px;
+            bottom: 30px;
+            border: 2px solid #0F172A;
         }
-        .cert-title {
-            font-size: 42px;
+        .border-middle {
+            position: absolute;
+            top: 36px;
+            left: 36px;
+            right: 36px;
+            bottom: 36px;
+            border: 1px solid #D4AF37;
+        }
+        .border-inner {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            right: 50px;
+            bottom: 50px;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* Corner Ornaments */
+        .corner {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border-color: #D4AF37;
+            border-style: solid;
+            border-width: 0;
+        }
+        .corner-tl { top: 44px; left: 44px; border-top-width: 3px; border-left-width: 3px; }
+        .corner-tr { top: 44px; right: 44px; border-top-width: 3px; border-right-width: 3px; }
+        .corner-bl { bottom: 44px; left: 44px; border-bottom-width: 3px; border-left-width: 3px; }
+        .corner-br { bottom: 44px; right: 44px; border-bottom-width: 3px; border-right-width: 3px; }
+
+        /* Main Content Container */
+        .content {
+            position: absolute;
+            top: 60px;
+            left: 60px;
+            right: 60px;
+            bottom: 60px;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        /* Logo / Header */
+        .header-logo {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 16px;
             font-weight: 700;
             color: #0F172A;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            letter-spacing: 2px;
+            letter-spacing: 6px;
             text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+        .header-logo span {
+            color: #D4AF37;
+        }
+
+        /* Main Titles */
+        .cert-title {
+            font-size: 38px;
+            font-weight: bold;
+            color: #0F172A;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
         }
         .cert-subtitle {
-            font-size: 16px;
-            color: #64748B;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: #D4AF37;
             letter-spacing: 5px;
             text-transform: uppercase;
-            margin-bottom: 15px;
+            margin-bottom: 25px;
         }
-        .cert-presented {
-            font-size: 18px;
+
+        /* Presented To */
+        .presented-to {
+            font-size: 16px;
             font-style: italic;
             color: #64748B;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
-        .cert-name {
-            font-size: 34px;
+
+        /* Trainee Name */
+        .trainee-name {
+            font-size: 36px;
             font-weight: bold;
-            color: #F97316;
-            border-bottom: 2px solid #E2E8F0;
-            display: inline-block;
-            padding-bottom: 5px;
+            color: #0F172A;
             margin-bottom: 15px;
-            min-width: 400px;
+            border-bottom: 1px double #D4AF37;
+            display: inline-block;
+            padding: 0 40px 8px 40px;
+            font-family: Georgia, serif;
         }
+
+        /* Description text */
         .cert-text {
-            font-size: 16px;
+            font-size: 14px;
             line-height: 1.6;
             color: #334155;
-            margin: 0 auto 20px auto;
-            max-width: 650px;
+            max-width: 600px;
+            margin: 0 auto 25px auto;
         }
         .cert-text strong {
             color: #0F172A;
+            font-weight: bold;
         }
-        .cert-footer {
-            margin-top: 25px;
-            width: 100%;
-            position: relative;
+
+        /* Signatures and Seal Layout */
+        .footer-layout {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            height: 100px;
         }
-        .cert-sign {
-            display: inline-block;
-            width: 200px;
-            margin: 0 40px;
-            vertical-align: top;
+        
+        .sig-block {
+            position: absolute;
+            width: 180px;
             text-align: center;
         }
-        .cert-sign-line {
+        .sig-block-left {
+            left: 20px;
+        }
+        .sig-block-right {
+            right: 20px;
+        }
+        
+        .signature-image {
+            font-family: 'Brush Script MT', cursive, Georgia, serif;
+            font-size: 24px;
+            color: #1E3A8A;
+            height: 40px;
+            line-height: 40px;
+            margin-bottom: 2px;
+        }
+        
+        .sig-line {
             border-top: 1px solid #94A3B8;
-            margin-top: 30px;
             padding-top: 5px;
-            font-size: 14px;
-            font-weight: bold;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
             color: #0F172A;
             text-transform: uppercase;
-        }
-        .cert-sign-title {
-            font-size: 11px;
-            color: #64748B;
-            margin-top: 3px;
-        }
-        .cert-number-box {
-            position: absolute;
-            bottom: 10px;
-            left: 20px;
-            font-size: 11px;
-            color: #64748B;
-            text-align: left;
-            font-family: 'Courier New', Courier, monospace;
-        }
-        .cert-date-box {
-            position: absolute;
-            bottom: 10px;
-            right: 20px;
-            font-size: 11px;
-            color: #64748B;
-            text-align: right;
-        }
-        .badge {
-            width: 80px;
-            height: 80px;
-            background-color: #F97316;
-            border-radius: 50%;
-            margin: 0 auto;
-            border: 4px double #FFFFFF;
-            position: relative;
-        }
-        .badge-inner {
-            border: 2px solid #0F172A;
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            color: #FFFFFF;
-            font-size: 9px;
-            font-weight: bold;
-            text-transform: uppercase;
-            line-height: 72px;
             letter-spacing: 1px;
+        }
+        .sig-title {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 9px;
+            color: #64748B;
+            margin-top: 2px;
+        }
+
+        /* Official Gold Seal Badge */
+        .seal-container {
+            position: absolute;
+            left: 50%;
+            margin-left: -50px;
+            bottom: -15px;
+            width: 100px;
+            height: 100px;
+        }
+        .seal {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA771C 100%);
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+            position: relative;
+            text-align: center;
+        }
+        .seal-inner {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px dashed #FFFFFF;
+            border-radius: 50%;
+            text-align: center;
+        }
+        .seal-text {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 7px;
+            font-weight: 800;
+            color: #4A3B07;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 22px;
+            line-height: 1.2;
+        }
+        .seal-star {
+            color: #4A3B07;
+            font-size: 8px;
+            margin-top: 2px;
+        }
+
+        /* Meta Data (Cert No / Date) */
+        .meta-data {
+            position: absolute;
+            bottom: -45px;
+            width: 100%;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 9px;
+            color: #94A3B8;
+        }
+        .meta-cert {
+            position: absolute;
+            left: 20px;
+        }
+        .meta-date {
+            position: absolute;
+            right: 20px;
         }
     </style>
 </head>
 <body>
-    <div class="cert-container">
-        <div class="cert-border">
-            <div class="cert-inner-border">
-                <div class="cert-logo">OJT <span>Application</span></div>
-                <div class="badge">
-                    <div class="badge-inner">Verified</div>
-                </div>
-                <div class="cert-title">Certificate of Completion</div>
-                <div class="cert-subtitle">On-the-Job Training Program</div>
-                
-                <div class="cert-presented">This certificate is proudly presented to</div>
-                <div class="cert-name">{{ $trainee_name }}</div>
-                
-                <div class="cert-text">
-                    for successfully participating in and completing all the requirements of the On-the-Job Training program titled <strong>"{{ $program_title }}"</strong>, ending on <strong>{{ $completed_at }}</strong>.
-                </div>
-                
-                <div class="cert-footer">
-                    <div class="cert-sign">
+    <div class="cert-bg">
+        <div class="watermark">OJT INDIA</div>
+        <div class="border-outer"></div>
+        <div class="border-middle"></div>
+        <div class="border-inner"></div>
+        
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        
+        <div class="content">
+            <div class="header-logo">OJT <span>INDIA</span></div>
+            
+            <div class="cert-title">Certificate of Completion</div>
+            <div class="cert-subtitle">On-the-Job Training Program</div>
+            
+            <div class="presented-to">This certificate is proudly presented to</div>
+            
+            <div class="trainee-name">{{ $trainee_name }}</div>
+            
+            <div class="cert-text">
+                for successfully participating in and completing all the requirements of the On-the-Job Training program titled <strong>"{{ $program_title }}"</strong>, ending on <strong>{{ $completed_at }}</strong>.
+            </div>
+            
+            <div class="footer-layout">
+                <div class="sig-block sig-block-left">
+                    <div class="signature-image">
                         @if(isset($is_signed) && $is_signed)
-                            <div style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 24px; color: #1E3A8A; height: 35px; line-height: 35px;">
-                                {{ $manager_name }}
-                            </div>
+                            {{ $manager_name }}
                         @else
-                            <div style="height: 35px;"></div>
+                            &nbsp;
                         @endif
-                        <div class="cert-sign-line">{{ $manager_name }}</div>
-                        <div class="cert-sign-title">Department Manager</div>
                     </div>
-                    
-                    <div class="cert-sign">
-                        <div style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 24px; color: #1E3A8A; height: 35px; line-height: 35px;">
-                            {{ $trainer_name }}
+                    <div class="sig-line">{{ $manager_name }}</div>
+                    <div class="sig-title">Department Manager</div>
+                </div>
+                
+                <div class="seal-container">
+                    <div class="seal">
+                        <div class="seal-inner">
+                            <div class="seal-text">OJT INDIA<br>VERIFIED</div>
+                            <div class="seal-star">★ ★ ★</div>
                         </div>
-                        <div class="cert-sign-line">{{ $trainer_name }}</div>
-                        <div class="cert-sign-title">Training Supervisor / Trainer</div>
                     </div>
                 </div>
                 
-                <div class="cert-number-box">
-                    Certificate No: {{ $cert_number }}
+                <div class="sig-block sig-block-right">
+                    <div class="signature-image">
+                        {{ $trainer_name }}
+                    </div>
+                    <div class="sig-line">{{ $trainer_name }}</div>
+                    <div class="sig-title">Training Supervisor / Trainer</div>
                 </div>
                 
-                <div class="cert-date-box">
-                    Issued on: {{ $issued_date }}
+                <div class="meta-data">
+                    <div class="meta-cert">Certificate No: {{ $cert_number }}</div>
+                    <div class="meta-date">Issued on: {{ $issued_date }}</div>
                 </div>
             </div>
         </div>
