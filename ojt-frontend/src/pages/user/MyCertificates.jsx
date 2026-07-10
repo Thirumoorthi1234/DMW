@@ -11,7 +11,7 @@ export const MyCertificates = () => {
   useEffect(() => {
     const fetchCerts = async () => {
       try {
-        const res = await userAPI.getMyCertificates();
+        const res = await userAPI.getCertificates();
         if (res.success && res.data) {
           setCerts(res.data);
         }
@@ -54,17 +54,17 @@ export const MyCertificates = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {certs.map((cert) => (
-            <div key={cert.id} className="dashboard-card flex flex-col justify-between hover:shadow-lg transition-shadow">
+            <div key={cert.id} className="dashboard-card flex flex-col justify-between hover:shadow-lg transition-shadow bg-white border border-neutral-200/60 p-5 rounded-3xl">
               {/* Header */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-orange-100 text-primary border border-orange-200">
                     OJT Certified
                   </span>
-                  <span className="text-[10px] text-neutral-400 font-mono font-bold"># {cert.certificate_number}</span>
+                  <span className="text-[10px] text-neutral-400 font-mono font-bold"># {cert.cert_number}</span>
                 </div>
                 <h3 className="font-extrabold text-neutral-900 text-xs line-clamp-1">{cert.program?.title}</h3>
-                <span className="text-[10px] text-neutral-400 block mt-1">Issued on: {new Date(cert.issued_at).toLocaleDateString()}</span>
+                <span className="text-[10px] text-neutral-400 block mt-1">Issued on: {new Date(cert.issued_date).toLocaleDateString()}</span>
               </div>
 
               {/* Status and Signatures */}

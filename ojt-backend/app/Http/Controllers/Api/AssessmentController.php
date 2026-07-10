@@ -38,6 +38,7 @@ class AssessmentController extends Controller
             'max_score'    => 'required|integer|min:1',
             'pass_score'   => 'required|integer|min:1|lte:max_score',
             'time_limit'   => 'nullable|integer|min:1',
+            'webcam_required' => 'nullable|boolean',
             'questions'    => 'required|array|min:1',
             'questions.*.question_text'   => 'required|string',
             'questions.*.question_type'   => 'required|in:multiple_choice,true_false,short_answer',
@@ -49,9 +50,17 @@ class AssessmentController extends Controller
         if ($validator->fails()) return $this->jsonResponse(false, 'Validation failed', null, $validator->errors(), null, 422);
 
         try {
+            $webcamRequired = (bool) $request->input('webcam_required', false);
+            $webcamStatus = $webcamRequired ? 'pending' : 'none';
+
             $assessment = Assessment::create(array_merge(
                 $request->only(['module_id','title','instructions','max_score','pass_score','time_limit']),
-                ['created_by' => Auth::id(), 'is_active' => 1]
+                [
+                    'created_by' => Auth::id(),
+                    'is_active' => 1,
+                    'webcam_required' => $webcamRequired,
+                    'webcam_status' => $webcamStatus
+                ]
             ));
 
             foreach ($request->questions as $q) {

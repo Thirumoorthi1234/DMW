@@ -84,6 +84,16 @@ Route::group(['middleware' => ['auth.jwt']], function () {
         Route::put('reskill/{id}/assess', [SkillMatrixController::class, 'recordAssessment']);
         Route::put('skill-matrix/{id}/update-matrix', [SkillMatrixController::class, 'updateMatrixAfterTraining']);
         Route::get('skill-matrix/{id}', [SkillMatrixController::class, 'getMatrixDetails']);
+
+        // Webcam Quiz Approvals
+        Route::get('webcam-requests', [AdminController::class, 'getWebcamRequests']);
+        Route::put('webcam-requests/{id}/approve', [AdminController::class, 'approveWebcamRequest']);
+        Route::put('webcam-requests/{id}/reject', [AdminController::class, 'rejectWebcamRequest']);
+        Route::put('webcam-requests/{id}/toggle', [AdminController::class, 'toggleWebcamRequirement']);
+
+        // Quiz Locks
+        Route::get('quiz-locks', [AdminController::class, 'getLockedQuizzes']);
+        Route::delete('quiz-locks/{id}', [AdminController::class, 'unlockQuiz']);
     });
 
     // --- Manager Routes ---
@@ -175,6 +185,8 @@ Route::group(['middleware' => ['auth.jwt']], function () {
         Route::get('assessments/{moduleId}', [UserController::class, 'getAssessments']);
         Route::get('assessments/{id}/details', [UserController::class, 'getAssessmentDetails']);
         Route::post('assessments/{id}/take', [UserController::class, 'takeAssessment']);
+        Route::post('assessments/{id}/lock', [UserController::class, 'lockQuiz']);
+        Route::get('assessments/{id}/lock-status', [UserController::class, 'getQuizLockStatus']);
         Route::get('my-results', [UserController::class, 'getMyResults']);
         Route::get('my-results/{id}/certificate', [UserController::class, 'downloadQuizCertificate']);
         
@@ -189,6 +201,9 @@ Route::group(['middleware' => ['auth.jwt']], function () {
         // Skill Matrix
         Route::post('skill-matrix/submit', [SkillMatrixController::class, 'submitSelfAssessment']);
         Route::get('skill-matrix', [SkillMatrixController::class, 'getMySkillMatrix']);
+
+        // Reskill Trainings
+        Route::get('reskill-trainings', [UserController::class, 'getMyReskillTrainings']);
     });
 
     // --- Shared Routes ---

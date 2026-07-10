@@ -50,4 +50,22 @@ export const adminAPI = {
   revokeCertificate: async (id) => {
     return axiosInstance.put(`/admin/certificates/${id}/revoke`);
   },
+  getWebcamRequests: async () => {
+    return axiosInstance.get('/admin/webcam-requests');
+  },
+  approveWebcamRequest: async (id) => {
+    return axiosInstance.put(`/admin/webcam-requests/${id}/approve`);
+  },
+  rejectWebcamRequest: async (id) => {
+    return axiosInstance.put(`/admin/webcam-requests/${id}/reject`);
+  },
+  toggleWebcamRequest: async (id, webcamRequired) => {
+    return axiosInstance.put(`/admin/webcam-requests/${id}/toggle`, { webcam_required: webcamRequired });
+  },
+  getQuizLocks: async () => {
+    return axiosInstance.get('/admin/quiz-locks');
+  },
+  unlockQuiz: async (id) => {
+    return axiosInstance.delete(`/admin/quiz-locks/${id}`);
+  },
 };

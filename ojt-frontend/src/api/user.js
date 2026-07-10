@@ -53,6 +53,9 @@ export const userAPI = {
   getCertificates: async () => {
     return axiosInstance.get('/user/certificates');
   },
+  getMyReskillTrainings: async () => {
+    return axiosInstance.get('/user/reskill-trainings');
+  },
   downloadCertificate: async (id) => {
     return axiosInstance.get(`/user/certificates/${id}/download`, {
       responseType: 'blob', // download file stream correctly
@@ -62,5 +65,11 @@ export const userAPI = {
     return axiosInstance.get(`/user/my-results/${id}/certificate`, {
       responseType: 'blob',
     });
+  },
+  lockQuiz: async (id) => {
+    return axiosInstance.post(`/user/assessments/${id}/lock`);
+  },
+  getQuizLockStatus: async (id) => {
+    return axiosInstance.get(`/user/assessments/${id}/lock-status`);
   },
 };

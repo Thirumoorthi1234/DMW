@@ -28,6 +28,7 @@ import ActivityLogsPage from './pages/admin/ActivityLogsPage';
 import SkillMatrixManagement from './pages/admin/SkillMatrixManagement';
 import SkillGapAnalysis from './pages/admin/SkillGapAnalysis';
 import ReskillTrainingManager from './pages/admin/ReskillTrainingManager';
+import WebcamApprovals from './pages/admin/WebcamApprovals';
 
 // Manager Pages
 import ManagerDashboard from './pages/manager/ManagerDashboard';
@@ -107,6 +108,7 @@ const DashboardLayout = () => {
               <Route path="admin/skill-matrix" element={<SkillMatrixManagement />} />
               <Route path="admin/gap-analysis" element={<SkillGapAnalysis />} />
               <Route path="admin/reskill-training" element={<ReskillTrainingManager />} />
+              <Route path="admin/webcam-approvals" element={<WebcamApprovals />} />
             </Route>
 
             {/* Manager Paths */}

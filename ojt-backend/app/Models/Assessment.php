@@ -9,10 +9,12 @@ class Assessment extends Model
     protected $fillable = [
         'module_id', 'title', 'instructions', 'max_score',
         'pass_score', 'time_limit', 'is_active', 'created_by',
+        'webcam_required', 'webcam_status',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'webcam_required' => 'boolean',
     ];
 
     public function module()
@@ -33,5 +35,10 @@ class Assessment extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function quizLocks()
+    {
+        return $this->hasMany(QuizLock::class);
     }
 }

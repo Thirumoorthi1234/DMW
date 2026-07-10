@@ -24,6 +24,7 @@ export const Sidebar = ({ isOpen, toggleSidebar }) => {
     { label: 'Skill Matrix', path: '/admin/skill-matrix', icon: ClipboardCheck },
     { label: 'Gap Analysis', path: '/admin/gap-analysis', icon: BarChart3 },
     { label: 'Reskill Training', path: '/admin/reskill-training', icon: GraduationCap },
+    { label: 'Webcam Approvals', path: '/admin/webcam-approvals', icon: ClipboardCheck },
   ];
 
   const managerLinks = [

@@ -10,6 +10,8 @@ use App\Models\Enrollment;
 use App\Models\OjtLog;
 use App\Models\ActivityLog;
 use App\Models\Notification;
+use App\Models\Assessment;
+use App\Models\QuizLock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -440,6 +442,154 @@ class AdminController extends Controller
             return $this->successResponse(null, 'Notification sent successfully.');
         } catch (\Exception $e) {
             return $this->errorResponse('Failed to send notification.', $e->getMessage(), 500);
+        }
+    }
+
+    // ─── Webcam Monitoring Quiz Approvals ────────────────────────────────────
+    public function getWebcamRequests()
+    {
+        try {
+            $requests = Assessment::with([
+                    'module:id,title,program_id',
+                    'module.program:id,title',
+                    'createdBy:id,name',
+                    'questions'
+                ])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return $this->successResponse($requests, 'All quizzes retrieved.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('Failed to fetch quizzes.', $e->getMessage(), 500);
+        }
+    }
+
+    public function toggleWebcamRequirement(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'webcam_required' => 'required|boolean',
+        ]);
+        if ($validator->fails()) {
+            return $this->errorResponse('Validation failed.', $validator->errors(), 422);
+        }
+
+        try {
+            $assessment = Assessment::findOrFail($id);
+            $webcamRequired = (bool) $request->webcam_required;
+            $webcamStatus = $webcamRequired ? 'approved' : 'none';
+
+            $assessment->update([
+                'webcam_required' => $webcamRequired,
+                'webcam_status' => $webcamStatus
+            ]);
+
+            // Notify trainer
+            Notification::create([
+                'user_id' => $assessment->created_by,
+                'title'   => 'Quiz Webcam Status Updated',
+                'message' => "Admin updated webcam monitoring requirement for quiz: {$assessment->title} to " . ($webcamRequired ? 'ENABLED' : 'DISABLED') . ".",
+                'type'    => $webcamRequired ? 'success' : 'info',
+                'link'    => '/trainer/dashboard',
+            ]);
+
+            ActivityLog::log(
+                $webcamRequired ? 'enable_webcam' : 'disable_webcam',
+                Auth::id(),
+                "Admin set webcam monitoring for assessment ID: {$id} to " . ($webcamRequired ? 'ON' : 'OFF'),
+                'Assessment',
+                $id
+            );
+
+            // Load relations to return
+            $assessment->load(['module:id,title,program_id', 'module.program:id,title', 'createdBy:id,name', 'questions']);
+
+            return $this->successResponse($assessment, 'Webcam monitoring status updated.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('Failed to update webcam status.', $e->getMessage(), 500);
+        }
+    }
+
+    public function approveWebcamRequest($id)
+    {
+        try {
+            $assessment = Assessment::findOrFail($id);
+            $assessment->update(['webcam_status' => 'approved']);
+
+            // Notify trainer
+            Notification::create([
+                'user_id' => $assessment->created_by,
+                'title'   => 'Webcam Request Approved',
+                'message' => "Admin approved webcam monitoring requirement for quiz: {$assessment->title}.",
+                'type'    => 'success',
+                'link'    => '/trainer/dashboard',
+            ]);
+
+            ActivityLog::log('approve_webcam', Auth::id(), "Admin approved webcam monitoring for assessment ID: {$id}", 'Assessment', $id);
+
+            return $this->successResponse($assessment, 'Webcam monitoring request approved.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('Failed to approve request.', $e->getMessage(), 500);
+        }
+    }
+
+    public function rejectWebcamRequest($id)
+    {
+        try {
+            $assessment = Assessment::findOrFail($id);
+            $assessment->update(['webcam_status' => 'rejected']);
+
+            // Notify trainer
+            Notification::create([
+                'user_id' => $assessment->created_by,
+                'title'   => 'Webcam Request Rejected',
+                'message' => "Admin rejected webcam monitoring requirement for quiz: {$assessment->title}.",
+                'type'    => 'danger',
+                'link'    => '/trainer/dashboard',
+            ]);
+
+            ActivityLog::log('reject_webcam', Auth::id(), "Admin rejected webcam monitoring for assessment ID: {$id}", 'Assessment', $id);
+
+            return $this->successResponse($assessment, 'Webcam monitoring request rejected.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('Failed to reject request.', $e->getMessage(), 500);
+        }
+    }
+
+    // ─── Quiz Locks (Proctoring Locks) ──────────────────────────────────────
+    public function getLockedQuizzes()
+    {
+        try {
+            $locks = QuizLock::with(['user:id,name,email,employee_id', 'assessment:id,title,pass_score'])
+                ->where('is_locked', true)
+                ->orderBy('locked_at', 'desc')
+                ->get();
+
+            return $this->successResponse($locks, 'Locked quizzes retrieved.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('Failed to fetch locked quizzes.', $e->getMessage(), 500);
+        }
+    }
+
+    public function unlockQuiz($id)
+    {
+        try {
+            $lock = QuizLock::findOrFail($id);
+            $lock->delete(); // Delete the lock to fully authorize retaking
+
+            // Notify user
+            Notification::create([
+                'user_id' => $lock->user_id,
+                'title'   => 'Quiz Unlocked',
+                'message' => "Your locked quiz has been unlocked by the admin. You may take it again now.",
+                'type'    => 'success',
+                'link'    => '/user/my-training',
+            ]);
+
+            ActivityLog::log('unlock_quiz', Auth::id(), "Admin unlocked quiz ID: {$lock->assessment_id} for user ID: {$lock->user_id}", 'Assessment', $lock->assessment_id);
+
+            return $this->successResponse(null, 'Quiz successfully unlocked.');
+        } catch (\Exception $e) {
+            return $this->errorResponse('Failed to unlock quiz.', $e->getMessage(), 500);
         }
     }
 }

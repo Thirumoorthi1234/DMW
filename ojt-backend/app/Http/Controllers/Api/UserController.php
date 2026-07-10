@@ -13,6 +13,8 @@ use App\Models\Document;
 use App\Models\Certificate;
 use App\Models\Notification;
 use App\Models\ActivityLog;
+use App\Models\ReskillTraining;
+use App\Models\QuizLock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -94,8 +96,16 @@ class UserController extends Controller
     public function getMyModules($programId)
     {
         try {
-            $modules = Module::with('sessions', 'assessments:id,module_id,title,pass_score,is_active')
-                ->where('program_id', $programId)->orderBy('order_no')->get();
+            $modules = Module::with([
+                'sessions', 
+                'assessments' => function($q) {
+                    $q->select('id', 'module_id', 'title', 'pass_score', 'is_active', 'webcam_required', 'webcam_status')
+                      ->with(['quizLocks' => function($ql) {
+                          $ql->where('user_id', Auth::id())->where('is_locked', true);
+                      }]);
+                }
+            ])
+            ->where('program_id', $programId)->orderBy('order_no')->get();
             return $this->ok($modules);
         } catch (\Exception $e) {
             return $this->fail('Failed to fetch modules.', $e->getMessage(), 500);
@@ -353,6 +363,26 @@ class UserController extends Controller
         }
     }
 
+    // ─── Reskill Trainings ────────────────────────────────────────────────────
+    public function getMyReskillTrainings()
+    {
+        try {
+            $trainings = ReskillTraining::with([
+                    'program:id,title,description,start_date,end_date,total_hours,is_reskill',
+                    'program.trainer:id,name',
+                    'skillMatrixItem:id,skill_name,skill_category',
+                    'skillMatrix:id,title,department_id',
+                ])
+                ->where('user_id', Auth::id())
+                ->orderBy('scheduled_at', 'desc')
+                ->get();
+
+            return $this->ok($trainings, 'Reskill trainings retrieved.');
+        } catch (\Exception $e) {
+            return $this->fail('Failed to fetch reskill trainings.', $e->getMessage(), 500);
+        }
+    }
+
     // ─── Certificates ─────────────────────────────────────────────────────────
     public function getMyCertificates(Request $request)
     {
@@ -407,13 +437,96 @@ class UserController extends Controller
     public function downloadCertificate($id)
     {
         try {
-            $cert = Certificate::where('user_id', Auth::id())->findOrFail($id);
+            $cert = Certificate::with(['user', 'program', 'issuedBy'])->where('user_id', Auth::id())->findOrFail($id);
+            
+            // Check if file doesn't exist. If so, generate it on the fly!
             if (!$cert->file_path || !Storage::disk('local')->exists($cert->file_path)) {
-                return $this->fail('Certificate file not found.', null, 404);
+                $user = $cert->user;
+                $program = $cert->program;
+                
+                $trainerName = $cert->issuedBy ? $cert->issuedBy->name : 'Juan dela Cruz';
+                $managerName = ($program->department && $program->department->manager) 
+                    ? $program->department->manager->name 
+                    : 'Maria Santos';
+
+                $data = [
+                    'cert_number'   => $cert->cert_number,
+                    'trainee_name'  => $user->name,
+                    'program_title' => $program->title,
+                    'completed_at'  => Carbon::parse($program->end_date)->format('F d, Y'),
+                    'issued_date'   => Carbon::parse($cert->issued_date)->format('F d, Y'),
+                    'trainer_name'  => $trainerName,
+                    'manager_name'  => $managerName,
+                ];
+
+                // Generate and save to local storage
+                $pdf = Pdf::loadView('emails.certificate_template', $data)->setPaper('a4', 'landscape');
+                
+                $dirPath = 'certificates';
+                if (!Storage::disk('local')->exists($dirPath)) {
+                    Storage::disk('local')->makeDirectory($dirPath);
+                }
+                
+                $fileName = "cert_{$cert->cert_number}.pdf";
+                $filePath = "{$dirPath}/{$fileName}";
+                
+                Storage::disk('local')->put($filePath, $pdf->output());
+                
+                // Update database
+                $cert->update(['file_path' => $filePath]);
             }
+
             return Storage::disk('local')->download($cert->file_path, "Certificate-{$cert->cert_number}.pdf");
         } catch (\Exception $e) {
             return $this->fail('Failed to download certificate.', $e->getMessage(), 500);
+        }
+    }
+
+    // ─── Quiz Proctoring Lock ────────────────────────────────────────────────
+    public function lockQuiz($id)
+    {
+        try {
+            $lock = QuizLock::updateOrCreate(
+                [
+                    'user_id' => Auth::id(),
+                    'assessment_id' => $id,
+                ],
+                [
+                    'is_locked' => true,
+                    'locked_at' => Carbon::now(),
+                ]
+            );
+
+            // Log activity
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'quiz_locked_proctoring',
+                'model_type' => 'Assessment',
+                'model_id' => $id,
+                'description' => 'Quiz locked automatically due to 10+ proctoring alerts.',
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+
+            return $this->ok($lock, 'Quiz has been locked due to proctoring infractions.');
+        } catch (\Exception $e) {
+            return $this->fail('Failed to lock quiz.', $e->getMessage(), 500);
+        }
+    }
+
+    public function getQuizLockStatus($id)
+    {
+        try {
+            $lock = QuizLock::where('user_id', Auth::id())
+                ->where('assessment_id', $id)
+                ->first();
+
+            return $this->ok([
+                'is_locked' => $lock ? (bool)$lock->is_locked : false,
+                'locked_at' => $lock ? $lock->locked_at : null
+            ], 'Lock status checked.');
+        } catch (\Exception $e) {
+            return $this->fail('Failed to retrieve lock status.', $e->getMessage(), 500);
         }
     }
 }

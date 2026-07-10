@@ -121,30 +121,58 @@ export const MySkillMatrix = () => {
                 </div>
               </div>
 
-              {/* Reskill Trainings assigned to this matrix/user */}
-              {matrix.reskill_trainings?.length > 0 && (
-                <div className="pt-4 border-t border-neutral-100">
-                  <h3 className="font-bold text-neutral-800 text-sm mb-3">Assigned Reskill Programs</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {matrix.reskill_trainings.map(rt => (
-                      <div key={rt.id} className="p-4 bg-orange-50/50 border border-orange-100 rounded-xl flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-start">
-                            <span className="font-bold text-neutral-800 text-sm">{rt.program?.title || 'Unknown Program'}</span>
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-orange-100 px-2 py-0.5 rounded">
-                              {rt.status}
-                            </span>
+              {/* Reskill Trainings assigned to this matrix/user — grouped by program */}
+              {matrix.reskill_trainings?.length > 0 && (() => {
+                // Deduplicate: one card per unique program
+                const byProgram = matrix.reskill_trainings.reduce((acc, rt) => {
+                  const key = rt.program_id ?? rt.program?.id ?? rt.id;
+                  if (!acc[key]) acc[key] = { program: rt.program, skills: [] };
+                  acc[key].skills.push(rt);
+                  return acc;
+                }, {});
+
+                const programs = Object.values(byProgram);
+
+                return (
+                  <div className="pt-4 border-t border-neutral-100">
+                    <h3 className="font-bold text-neutral-800 text-sm mb-3">Assigned Reskill Programs</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {programs.map(({ program, skills }) => {
+                        // Compute overall status for this program
+                        const overallStatus = skills.some(s => s.status === 'in_progress')
+                          ? 'in_progress'
+                          : skills.every(s => s.status === 'assessed')
+                          ? 'assessed'
+                          : skills.every(s => ['assessed', 'completed'].includes(s.status))
+                          ? 'completed'
+                          : 'scheduled';
+
+                        const programId = program?.id ?? skills[0]?.program_id;
+                        return (
+                          <div key={programId} className="p-4 bg-orange-50/50 border border-orange-100 rounded-xl flex flex-col justify-between">
+                            <div>
+                              <div className="flex justify-between items-start gap-2">
+                                <span className="font-bold text-neutral-800 text-sm leading-snug">{program?.title || 'Unknown Program'}</span>
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-orange-100 px-2 py-0.5 rounded shrink-0">
+                                  {overallStatus.replace(/_/g, ' ')}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-neutral-500 mt-1 line-clamp-2">{program?.description}</p>
+                              <p className="text-[10px] text-neutral-400 mt-2 font-semibold">
+                                {skills.length} skill{skills.length !== 1 ? 's' : ''} being addressed
+                              </p>
+                            </div>
+                            <button onClick={() => navigate('/user/my-training#reskill')} className="mt-4 text-xs font-bold text-primary flex items-center gap-1 hover:text-primary-600 transition-colors">
+                              Go to Course <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-                          <p className="text-[11px] text-neutral-500 mt-1 line-clamp-2">{rt.program?.description}</p>
-                        </div>
-                        <button onClick={() => navigate('/user/my-training')} className="mt-4 text-xs font-bold text-primary flex items-center gap-1 hover:text-primary-600 transition-colors">
-                          Go to Course <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
+
             </div>
           ))}
         </div>

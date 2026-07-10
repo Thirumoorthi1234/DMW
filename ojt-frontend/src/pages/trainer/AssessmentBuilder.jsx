@@ -94,6 +94,7 @@ export const AssessmentBuilder = () => {
         module_id: formData.module_id,
         max_score,
         pass_score,
+        webcam_required: formData.webcam_required || false,
         questions: questions.map((q, index) => ({
           question_text: q.question_text,
           question_type: q.question_type,
@@ -187,6 +188,19 @@ export const AssessmentBuilder = () => {
                 onChange={(e) => setFormData({ ...formData, passing_score: e.target.value })}
                 className="w-full p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs focus:ring-1 focus:ring-primary focus:outline-none"
               />
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <input
+                type="checkbox"
+                id="webcam_required"
+                checked={formData.webcam_required || false}
+                onChange={(e) => setFormData({ ...formData, webcam_required: e.target.checked })}
+                className="rounded border-neutral-300 text-primary focus:ring-primary h-4 w-4"
+              />
+              <label htmlFor="webcam_required" className="text-xs font-bold text-neutral-700 select-none">
+                Require Webcam Monitoring (Needs Admin Approval)
+              </label>
             </div>
           </div>
 
