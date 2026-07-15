@@ -155,8 +155,10 @@ Route::group(['middleware' => ['auth.jwt']], function () {
         Route::put('results/{id}/grade', [AssessmentController::class, 'grade']);
         
         // Certificates
+        Route::get('certificates/issued', [CertificateController::class, 'getIssuedCertificates']);
         Route::get('certificates/eligibles', [CertificateController::class, 'eligibles']);
         Route::post('certificates/issue', [CertificateController::class, 'issue']);
+        Route::get('certificates/{id}/download', [CertificateController::class, 'download']);
 
         // Skill Matrix
         Route::get('skill-matrix', [SkillMatrixController::class, 'getTrainerMatrices']);

@@ -82,4 +82,10 @@ export const trainerAPI = {
   getEligibles: async () => {
     return axiosInstance.get('/trainer/certificates/eligibles');
   },
+  getIssuedCertificates: async () => {
+    return axiosInstance.get('/trainer/certificates/issued');
+  },
+  downloadCertificate: async (id) => {
+    return axiosInstance.get(`/trainer/certificates/${id}/download`, { responseType: 'blob' });
+  },
 };

@@ -41,6 +41,20 @@ class CertificateController extends Controller
         ]);
     }
 
+    // GET /api/trainer/certificates/issued
+    public function getIssuedCertificates()
+    {
+        try {
+            $certs = Certificate::with(['user:id,name,email,employee_id', 'program:id,title', 'issuedBy:id,name'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return $this->jsonResponse(true, 'Issued certificates retrieved', $certs);
+        } catch (\Exception $e) {
+            return $this->jsonResponse(false, 'Failed to fetch issued certificates', null, $e->getMessage(), null, 500);
+        }
+    }
+
     // GET /api/trainer/certificates/eligibles
     // Returns trainees enrolled in trainer's programs who have passed all assessments
     // and don't yet have a certificate
@@ -243,11 +257,11 @@ class CertificateController extends Controller
         }
     }
 
-    // GET /api/user/certificates/{id}/download
+    // GET /api/user/certificates/{id}/download or /api/trainer/certificates/{id}/download
     public function download($id)
     {
         try {
-            $certificate = Certificate::findOrFail($id);
+            $certificate = Certificate::with(['user', 'program', 'issuedBy'])->findOrFail($id);
 
             // Users can download their own, managers/trainers/admins can also view it
             if (Auth::user()->role === 'user' && $certificate->user_id !== Auth::id()) {
@@ -255,7 +269,27 @@ class CertificateController extends Controller
             }
 
             if (!$certificate->file_path || !Storage::disk('local')->exists($certificate->file_path)) {
-                return $this->jsonResponse(false, 'Certificate file not found on disk', null, null, null, 404);
+                $dirPath = 'certificates';
+                if (!Storage::disk('local')->exists($dirPath)) {
+                    Storage::disk('local')->makeDirectory($dirPath);
+                }
+
+                $fileName = "cert_{$certificate->cert_number}.pdf";
+                $filePath = "{$dirPath}/{$fileName}";
+
+                $data = [
+                    'cert_number'   => $certificate->cert_number,
+                    'trainee_name'  => $certificate->user?->name ?? 'Trainee',
+                    'program_title' => $certificate->program?->title ?? 'OJT Program',
+                    'completed_at'  => $certificate->program?->end_date ? Carbon::parse($certificate->program->end_date)->format('F d, Y') : Carbon::parse($certificate->issued_date)->format('F d, Y'),
+                    'issued_date'   => Carbon::parse($certificate->issued_date)->format('F d, Y'),
+                    'trainer_name'  => $certificate->issuedBy?->name ?? 'Trainer',
+                    'manager_name'  => 'Department Manager',
+                ];
+
+                $pdf = Pdf::loadView('emails.certificate_template', $data)->setPaper('a4', 'landscape');
+                Storage::disk('local')->put($filePath, $pdf->output());
+                $certificate->update(['file_path' => $filePath]);
             }
 
             return Storage::disk('local')->download($certificate->file_path, "Certificate_{$certificate->cert_number}.pdf");
