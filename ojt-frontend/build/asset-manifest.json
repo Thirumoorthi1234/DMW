@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/dmw/static/css/main.a20f2102.css",
+    "main.js": "/dmw/static/js/main.d81d5a40.js",
+    "index.html": "/dmw/index.html",
+    "main.a20f2102.css.map": "/dmw/static/css/main.a20f2102.css.map",
+    "main.d81d5a40.js.map": "/dmw/static/js/main.d81d5a40.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.a20f2102.css",
+    "static/js/main.d81d5a40.js"
+  ]
+}
