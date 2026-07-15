@@ -25,11 +25,11 @@ export const ReskillTrainingManager = () => {
           api.get('/admin/programs')
         ]);
         
-        if (matRes.data?.success) {
-          setMatrices(matRes.data.data.filter(m => m.gap_analysis_completed_at !== null && m.status !== 'completed'));
+        if (matRes?.success && matRes?.data) {
+          setMatrices(matRes.data.filter(m => m.gap_analysis_completed_at !== null && m.status !== 'completed'));
         }
-        if (progRes.data?.success) {
-          setPrograms(progRes.data.data);
+        if (progRes?.success && progRes?.data) {
+          setPrograms(progRes.data);
         }
       } catch (err) {
         console.error(err);

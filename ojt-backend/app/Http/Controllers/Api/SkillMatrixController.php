@@ -357,15 +357,36 @@ class SkillMatrixController extends Controller
         $training->completed_at = now();
         $training->save();
 
+        if ($request->passed) {
+            $item = SkillMatrixItem::find($training->skill_matrix_item_id);
+            if ($item) {
+                $item->trainer_rating = max($item->trainer_rating, $item->required_rating);
+                $item->is_gap_flagged = false;
+                $item->save();
+            }
+        }
+
         return response()->json(['success' => true, 'message' => 'Assessment recorded.']);
     }
 
     public function updateMatrixAfterTraining(Request $request, $id)
     {
         // This marks that the matrix was updated post-reskill training
-        $matrix = SkillMatrix::findOrFail($id);
+        $matrix = SkillMatrix::with('reskillTrainings')->findOrFail($id);
+        
+        foreach ($matrix->reskillTrainings as $training) {
+            if ($training->assessment_passed) {
+                $item = SkillMatrixItem::find($training->skill_matrix_item_id);
+                if ($item) {
+                    $item->trainer_rating = max($item->trainer_rating, $item->required_rating);
+                    $item->is_gap_flagged = false;
+                    $item->save();
+                }
+            }
+        }
+
         $matrix->completed_at = now();
-        $matrix->status = 'completed'; // Ensure it's marked complete
+        $matrix->status = 'completed'; // Mark matrix as complete
         $matrix->save();
         
         return response()->json(['success' => true, 'message' => 'Skill Matrix updated with reskill results.']);

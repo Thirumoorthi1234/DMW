@@ -131,10 +131,10 @@ export const LogsReview = () => {
                 {paginatedItems.map((log) => (
                   <tr key={log.id} className="border-b border-neutral-50 hover:bg-neutral-50/50 transition-colors text-neutral-700">
                     <td className="py-3.5 px-4 font-bold text-neutral-900">{log.user?.name}</td>
-                    <td className="py-3.5 px-4 font-semibold">{log.log_date}</td>
+                    <td className="py-3.5 px-4 font-semibold">{log.log_date ? log.log_date.split('T')[0] : ''}</td>
                     <td className="py-3.5 px-4 font-extrabold text-primary">{log.hours_rendered} hrs</td>
-                    <td className="py-3.5 px-4 leading-relaxed max-w-xs truncate">{log.activity_details}</td>
-                    <td className="py-3.5 px-4 max-w-xs truncate italic">{log.trainer_remarks || 'No remarks recorded'}</td>
+                    <td className="py-3.5 px-4 leading-relaxed max-w-xs truncate">{log.activity_details || log.activities}</td>
+                    <td className="py-3.5 px-4 max-w-xs truncate italic">{log.trainer_remarks || log.review_remarks || 'No remarks recorded'}</td>
                     {statusFilter === 'pending' && (
                       <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                         <button

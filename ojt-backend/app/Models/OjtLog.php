@@ -15,7 +15,7 @@ class OjtLog extends Model
     ];
 
     protected $casts = [
-        'log_date'       => 'date',
+        'log_date'       => 'date:Y-m-d',
         'reviewed_at'    => 'datetime',
         'submitted_at'   => 'datetime',
         'hours_rendered' => 'decimal:2',

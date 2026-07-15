@@ -98,7 +98,7 @@ export const LogHistory = () => {
               <tbody>
                 {paginatedItems.map((log) => (
                   <tr key={log.id} className="border-b border-neutral-50 hover:bg-neutral-50/50 transition-colors text-neutral-700">
-                    <td className="py-3.5 px-4 font-semibold">{log.log_date}</td>
+                    <td className="py-3.5 px-4 font-semibold">{log.log_date ? log.log_date.split('T')[0] : ''}</td>
                     <td className="py-3.5 px-4 font-semibold">{log.module?.title || 'General'}</td>
                     <td className="py-3.5 px-4 font-extrabold text-neutral-800">{log.hours_rendered} hrs</td>
                     <td className="py-3.5 px-4 max-w-xs truncate leading-relaxed">{log.activity_details}</td>

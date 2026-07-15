@@ -194,7 +194,7 @@ export const TrainerDashboard = () => {
                 <div key={log.id} className="p-3.5 bg-neutral-50 rounded-2xl border border-neutral-100 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-neutral-800 text-xs">{log.user?.name}</span>
-                    <span className="text-[9px] text-neutral-400 font-semibold">{log.log_date}</span>
+                    <span className="text-[9px] text-neutral-400 font-semibold">{log.log_date ? log.log_date.split('T')[0] : ''}</span>
                   </div>
                   <p className="text-[10px] text-neutral-500 line-clamp-2 leading-relaxed">{log.activity_details}</p>
                   
